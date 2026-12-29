@@ -203,8 +203,8 @@ function releaseAt(id){
   if(b&&b!=='tap'){ var still=false; for(var k in input.pointers) if(input.pointers[k]===b) still=true; if(!still) onButton(b,false); }
 }
 function onButton(id,down){
-  if(id==='left') input.left=down;
-  else if(id==='right') input.right=down;
+  if(id==='left'){ if(down&&!input.left&&S.screen==='play'&&(S.phase==='launch'||S.phase==='return')){ if(S.phase==='return') S.rvx-=0.10*(has('fins')?1.3:1); else S.vx=(S.vx||0)-0.05; } input.left=down; }
+  else if(id==='right'){ if(down&&!input.right&&S.screen==='play'&&(S.phase==='launch'||S.phase==='return')){ if(S.phase==='return') S.rvx+=0.10*(has('fins')?1.3:1); else S.vx=(S.vx||0)+0.05; } input.right=down; }
   else if(id==='action'){ var was=input.action; input.action=down; if(down&&!was) onAction(); }
   else if(down) onUi(id);
 }

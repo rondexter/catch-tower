@@ -226,6 +226,7 @@ function onUi(id){
   else if(id==='upgrades'){ S.screen='upgrades'; S.upScroll=0; }
   else if(id==='back'){ S.screen='map'; }
   else if(id==='retry'){ startLevel(S.level); }
+  else if(id==='retrylanding'){ retryLanding(); }
   else if(id==='next'){ startLevel(S.level+1); }
   else if(id==='map'){ S.screen='map'; }
   else if(id.indexOf('lv')===0){ var n=+id.slice(2); if(n<=save.unlocked) startLevel(n); }
@@ -459,6 +460,13 @@ function caught(legs){
   setTimeout(function(){ tone(784,0.35,'triangle',0.22); },600);
   burst(towerX(),catchY(),40,{sp:260,life:0.9,r:3,colors:['#ffd27a','#fff','#ff9a3c','#9fe8ff'],g:260});
   finishLevel(true,legs);
+}
+function retryLanding(){
+  // Restart from the return/landing phase, keeping this level's launch/staging/deploy scores.
+  S.screen='play'; S.phase='return'; S.result=null; S.failReason=''; S.shake=0; S.flash=0;
+  S.parts=[]; S.legSave=false; S.caught=false; S.catchT=0; S.holdSteer=0;
+  input.action=false; input.left=false; input.right=false;
+  beginReturn();
 }
 function fail(reason){
   S.phase='failed'; S.msgT=0; S.failReason=reason; S.shake=0.8; setRumble(0);
@@ -806,7 +814,8 @@ function drawReturn(){
 
 function drawResult(){
   ctx.fillStyle='rgba(4,6,14,.72)'; ctx.fillRect(0,0,W,H);
-  var pw=Math.min(340,W*0.88), ph=S.phase==='caught'?400:300;
+  var landingMiss=S.phase==='failed' && (S.failReason==='NO FLIP'||S.failReason==='MISSED THE ARMS'||S.failReason==='TOO FAST');
+  var pw=Math.min(340,W*0.88), ph=S.phase==='caught'?400:(landingMiss?372:300);
   var px=(W-pw)/2, py=(H-ctrlH()-ph)/2+10;
   ctx.fillStyle='#0e1222'; rr(px,py,pw,ph,22); ctx.fill();
   ctx.strokeStyle=S.phase==='caught'?'#ffd16688':'#ff6b6b88'; ctx.lineWidth=2; rr(px,py,pw,ph,22); ctx.stroke();
@@ -815,7 +824,8 @@ function drawResult(){
     text('MISSED',W/2,y,30,900,'#ff7b7b','center',3); y+=34;
     text(S.failReason,W/2,y,14,800,'#c9d4ee','center',2); y+=30;
     text('One tap and you fly again.',W/2,y,14,600,'#9fb0d6'); y+=40;
-    drawButton('retry',px+24,y,pw-48,60,'TRY AGAIN','','primary'); y+=72;
+    if(landingMiss){ drawButton('retrylanding',px+24,y,pw-48,60,'RETRY LANDING','START FROM THE RETURN','primary'); y+=72; }
+    drawButton('retry',px+24,y,pw-48,60,'TRY AGAIN',landingMiss?'FULL FLIGHT FROM LAUNCH':'','primary'); y+=72;
     drawButton('map',px+24,y,pw-48,48,'LEVELS','','dark');
   } else {
     var r=S.result;
